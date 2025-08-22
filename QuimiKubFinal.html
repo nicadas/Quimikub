@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QuimiKub</title>
+  <style>/* Reset básico */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px; /* ou zero se preferir */
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333; /* cor do texto escura para melhor contraste */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+
+  background-image: url('https://estuda.com/wp-content/uploads/2025/03/quimica-no-enem.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-color: transparent; /* deixa transparente para só ter a imagem */
+}
+
+h1 {
+  font-weight: 700;
+  font-size: 3rem;
+  color: #ecf0f1;
+  text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
+  margin-bottom: 30px;
+}
+
+h1::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 4px;
+  background: linear-gradient(90deg, #00b4db, #0083b0);
+  border-radius: 2px;
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  max-width: 960px;
+  background: rgba(236, 240, 241, 0.9);
+  border-radius: 12px;
+  box-shadow: 0 12px 24px rgba(0,0,0,0.25);
+  padding: 30px;
+  flex-direction: column;
+  min-height: 600px;
+  position: relative;
+  overflow: hidden;
+}
+
+.visible {
+  display: flex;
+}
+
+/* Botões principais */
+.btn {
+  background: #2980b9;
+  color: #fff;
+  border: none;
+  padding: 14px 28px;
+  font-size: 18px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 12px rgba(41, 128, 185, 0.4);
+  user-select: none;
+  margin: 10px 0;
+  width: 100%;
+  max-width: 320px;
+  align-self: center;
+  text-align: center;
+}
+
+.btn:hover {
+  background: #1c5980;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 20px rgba(28, 89, 128, 0.6);
+}
+
+.btn:active {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 14px rgba(28, 89, 128, 0.5);
+}
+
+.btn:disabled {
+  background: #95a5a6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  opacity: 0.7;
+}
+
+/* Tela inicial */
+#startScreen {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+/* Tela do jogo */
+#gameScreen {
+  flex-direction: column;
+  background: #fff;
+  padding: 20px 30px;
+  min-height: 700px;
+}
+
+#topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #ddd;
+  font-weight: 700;
+  font-size: 20px;
+  color: #2c3e50;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Nova organização para os elementos de informação do jogo */
+.game-info-container {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+
+.game-info-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  user-select: none;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.game-info-item i {
+  font-style: normal;
+  font-size: 14px;
+}
+
+#accessibilityBar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 0;
+  margin-bottom: 10px;
+  width: 100%;
+}
+
+#btnReadHand {
+  background: #8e44ad;
+  max-width: 200px;
+  font-size: 16px;
+  padding: 10px 15px;
+}
+
+#btnReadHand:hover {
+  background: #9b59b6;
+}
+
+#timer {
+  font-family: 'Courier New', Courier, monospace;
+  background: #2980b9;
+  color: #ecf0f1;
+}
+
+#timer.warning {
+  animation: pulse 0.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+#score {
+  background: #27ae60;
+  color: #ecf0f1;
+}
+
+#opponentScore {
+  background: #e74c3c;
+  color: #ecf0f1;
+}
+
+#turnIndicator {
+  background: #e67e22;
+  color: #ecf0f1;
+  font-weight: bold;
+}
+
+#gameBoard {
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  gap: 15px;
+  padding: 20px;
+  background: #f7f9fc;
+  border-radius: 12px;
+  margin: 20px 0;
+  box-shadow: inset 0 0 10px #d0d7e4;
+  min-height: 320px;
+}
+
+#opponentHand, #playerHand {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  background: #e3eaf2;
+  border-radius: 12px;
+  min-height: 110px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  transition: all 0.3s ease;
+}
+
+#playerHand.active-turn {
+  background: #d4e3f7;
+  box-shadow: 0 4px 12px rgba(41, 128, 185, 0.2);
+}
+
+#selected {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  min-height: 120px;
+  background: #fff;
+  border: 3px dashed #2980b9;
+  border-radius: 12px;
+  align-items: center;
+  box-shadow: 0 0 20px #2980b9aa;
+  transition: all 0.3s ease;
+  user-select: none;
+}
+
+#selected.valid {
+  border-color: #27ae60;
+  box-shadow: 0 0 20px #27ae60aa;
+  background-color: #e8f5e9;
+}
+
+#selected.invalid {
+  border-color: #e74c3c;
+  box-shadow: 0 0 20px #e74c3caa;
+  background-color: #fde0dc;
+}
+
+/* Peças */
+.tile {
+  width: 70px;
+  height: 95px;
+  border: 2px solid #ccc;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #f0f4f8, #d9e2ec);
+  text-align: center;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-shadow:
+    0 6px 10px rgba(0, 0, 0, 0.07),
+    inset 0 -2px 8px #fff;
+  user-select: none;
+  transition: all 0.3s ease;
+}
+
+.tile:hover {
+  transform: scale(1.12) translateY(-6px);
+  border-color: #2980b9;
+  box-shadow:
+    0 10px 20px rgba(41, 128, 185, 0.3),
+    inset 0 -2px 12px #bbdefb;
+  z-index: 10;
+}
+
+.tile.selected {
+  border-color: #1565c0;
+  box-shadow:
+    0 0 20px #1565c0aa,
+    inset 0 -2px 12px #bbdefb;
+  transform: scale(1.15);
+  z-index: 15;
+}
+
+.tile .number {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  font-size: 13px;
+  color: #555;
+  font-weight: 600;
+  text-shadow: 1px 1px 1px #fff;
+}
+
+.tile .symbol {
+  font-size: 32px;
+  color: inherit;
+  margin-bottom: 4px;
+  font-family: 'Arial Black', Gadget, sans-serif;
+  user-select: none;
+}
+
+.tile .name {
+  position: absolute;
+  bottom: 6px;
+  width: 100%;
+  font-size: 11px;
+  color: #444;
+  font-weight: 600;
+  font-style: italic;
+  user-select: none;
+  text-shadow: 0 0 2px #fff;
+}
+
+.tile.back {
+  background: linear-gradient(135deg, #34495e, #2c3e50);
+  border: 2px solid #22313f;
+  cursor: default;
+  box-shadow: inset 0 0 10px #1b2a3b;
+}
+
+.tile.back .symbol,
+.tile.back .number,
+.tile.back .name {
+  display: none;
+}
+
+/* Barra inferior */
+#bottomBar {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  padding: 15px 0 0 0;
+  border-top: 2px solid #ddd;
+}
+
+#bottomBar .btn {
+  max-width: 160px;
+  width: 100%;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  transition: all 0.3s ease;
+}
+
+#btnBuy {
+  background: #f39c12;
+}
+
+#btnBuy:hover {
+  background: #d35400;
+  box-shadow: 0 10px 20px rgba(211, 84, 0, 0.4);
+}
+
+#btnCheck {
+  background: #27ae60;
+}
+
+#btnCheck:hover {
+  background: #1e8449;
+  box-shadow: 0 10px 20px rgba(30, 132, 73, 0.6);
+}
+
+#btnEndTurn {
+  background: #9b59b6;
+  display: none;
+}
+
+#btnEndTurn:hover {
+  background: #8e44ad;
+  box-shadow: 0 10px 20px rgba(142, 68, 173, 0.4);
+}
+
+/* Modal manual */
+#manualModal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background-color: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+#manualModal > div {
+  background: #fefefe;
+  padding: 30px 35px;
+  max-width: 640px;
+  max-height: 85vh;
+  overflow-y: auto;
+  text-align: left;
+  border-radius: 14px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.3);
+  font-size: 16px;
+  line-height: 1.5;
+  color: #2c3e50;
+}
+
+#manualModal h2 {
+  margin-bottom: 15px;
+  font-weight: 800;
+  color: #2980b9;
+  text-align: center;
+  font-size: 28px;
+}
+
+#manualModal p {
+  margin-bottom: 12px;
+}
+
+#manualModal ul {
+  margin-bottom: 12px;
+  padding-left: 20px;
+  color: #34495e;
+}
+
+#manualModal button {
+  background: #2980b9;
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 15px;
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  margin-left: auto;
+  transition: background-color 0.3s ease;
+}
+
+#manualModal button:hover {
+  background: #1c5980;
+}
+
+/* Mensagens e avisos */
+#message {
+  color: #c0392b;
+  font-weight: 700;
+  text-align: center;
+  margin: 12px 0 0 0;
+  min-height: 24px;
+  font-size: 17px;
+  user-select: none;
+  transition: all 0.3s ease;
+}
+
+#message.success {
+  color: #27ae60;
+}
+
+/* Contador de peças no estoque */
+#stockCounter {
+  font-weight: 700;
+  font-size: 16px;
+  color: #34495e;
+  user-select: none;
+  font-family: 'Courier New', monospace;
+}
+
+/* === NOVOS ESTILOS PARA A TABELA PERIÓDICA === */
+/* Modal da tabela periódica */
+#periodicTableModal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background-color: rgba(0,0,0,0.8);
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+#periodicTableModal > div {
+  background: #fefefe;
+  padding: 20px;
+  max-width: 900px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 14px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+#periodicTableModal h2 {
+  text-align: center;
+  color: #2c3e50;
+  margin-bottom: 20px;
+}
+
+.periodic-table {
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  gap: 4px;
+  margin: 0 auto;
+}
+
+.periodic-table .element {
+  padding: 8px 2px;
+  text-align: center;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 12px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.5);
+  border: 1px solid rgba(0,0,0,0.1);
+}
+
+.periodic-table .element:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 8px rgba(0,0,0,0.3);
+  z-index: 10;
+}
+
+/* Cores das famílias */
+.element.NonMetal { background-color: #00aaff; }
+.element.Metal { background-color: #a5a5a5; }
+.element.AlkaliMetal { background-color: #ff9d00; }
+.element.AlkalineEarthMetal { background-color: #ffd600; }
+.element.TransitionMetal { background-color: #ff5e00; }
+.element.Metalloid { background-color: #7ecb7e; }
+.element.Halogen { background-color: #00ffaa; }
+.element.NobleGas { background-color: #ff00aa; }
+.element.Lanthanide { background-color: #3b0066; color: white; }
+.element.Actinide { background-color: #e0b3ff; }
+
+.element-details {
+  display: flex;
+  margin-top: 20px;
+  gap: 20px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.element-info {
+  flex: 1;
+  min-width: 250px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+/* Estilos para o visualizador de átomos */
+.atom-viewer {
+  flex: 1;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.atom-container {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  min-width: 300px;
+  min-height: 300px;
+  margin: 20px 0;
+}
+
+.atom-label {
+  position: absolute;
+  left: 0;
+  top: -10px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #333;
+}
+
+.atom-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60px;
+  height: 60px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(40px 40px at 35% 30%, rgba(255,255,255,.7), rgba(255,255,255,.25) 60%, rgba(255,255,255,0) 70%),
+    radial-gradient(circle, rgba(160,160,170,.28), rgba(120,120,130,.28));
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: inset 0 0 30px rgba(0,0,0,.08),
+              0 6px 20px rgba(0,0,0,.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px;
+}
+
+.particle {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  text-align: center;
+}
+.particle .symbol { font-size: 12px; font-weight: 800; }
+.particle .count {
+  position: absolute;
+  bottom: -8px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.proton {
+  background: radial-gradient(circle at 35% 30%, #ff9a9a, #e03232 55%, #9c1010 100%);
+}
+.proton .count { color: #e03232; }
+
+.neutron {
+  background: radial-gradient(circle at 35% 30%, #a9f1a9, #31b731 55%, #117411 100%);
+}
+.neutron .count { color: #31b731; }
+
+/* Órbitas */
+.orbit {
+  --ring-size: 120px;
+  --speed: 10s;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(90, 90, 100, .5);
+  border-radius: 50%;
+  animation: spin var(--speed) linear infinite;
+}
+
+.electron {
+  --a: 0deg;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #cfe1ff, #2f6bff 60%, #0d2f8f 100%);
+  transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--ring-size) / -2));
+  box-shadow: 0 0 6px rgba(47, 107, 255, 0.5);
+}
+
+@keyframes spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+#btnClosePeriodicTable {
+  background: #e74c3c;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 20px;
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  margin-left: auto;
+  font-weight: bold;
+  transition: background 0.3s;
+}
+
+#btnClosePeriodicTable:hover {
+  background: #c0392b;
+}
+
+@media (max-width: 900px) {
+  .periodic-table {
+    grid-template-columns: repeat(9, 1fr);
+  }
+  
+  .element-details {
+    flex-direction: column;
+  }
+  
+  .atom-container {
+    width: 250px;
+    height: 250px;
+  }
+}
+
+@media (max-width: 500px) {
+  .periodic-table {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .periodic-table .element {
+    padding: 4px 2px;
+    font-size: 10px;
+  }
+
+  .atom-container {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+/* Modal de fim de jogo */
+#endGameModal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background-color: rgba(0,0,0,0.8);
+  justify-content: center;
+  align-items: center;
+  z-index: 200;
+  padding: 20px;
+}
+
+#endGameModal > div {
+  background: #fefefe;
+  padding: 30px;
+  max-width: 500px;
+  text-align: center;
+  border-radius: 14px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+#endGameModal h2 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+  font-size: 28px;
+  position: relative;
+  z-index: 2;
+}
+
+#endGameModal p {
+  margin-bottom: 20px;
+  font-size: 18px;
+  position: relative;
+  z-index: 2;
+}
+
+#endGameModal .result {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 20px 0;
+  position: relative;
+  z-index: 2;
+}
+
+#endGameModal .winner {
+  color: #27ae60;
+}
+
+#endGameModal .loser {
+  color: #e74c3c;
+}
+
+#endGameModal .draw {
+  color: #2980b9;
+}
+
+/* Estilos modificados para os scores */
+#endGameModal .scores {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: center;
+  margin: 20px 0;
+  position: relative;
+  z-index: 2;
+}
+
+#endGameModal .score {
+  font-size: 20px;
+  font-weight: bold;
+  padding: 8px 20px;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.05);
+  width: 100%;
+  max-width: 250px;
+  text-align: center;
+}
+
+#playerFinalScore {
+  color: #27ae60;
+  background-color: rgba(39, 174, 96, 0.1);
+}
+
+#opponentFinalScore {
+  color: #e74c3c;
+  background-color: rgba(231, 76, 60, 0.1);
+}
+
+#btnPlayAgain {
+  background: #27ae60;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 20px;
+  transition: background 0.3s;
+  position: relative;
+  z-index: 2;
+}
+
+#btnPlayAgain:hover {
+  background: #1e8449;
+}
+
+/* Efeitos de confete */
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background-color: #f00;
+  border-radius: 50%;
+  animation: confetti-fall 5s linear forwards;
+  z-index: 1;
+}
+
+@keyframes confetti-fall {
+  0%, 100% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+}
+
+/* Efeito de explosão */
+.explosion {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  animation: explode 1s ease-out forwards;
+  z-index: 1;
+}
+
+@keyframes explode {
+  0% { transform: scale(0); opacity: 1; }
+  100% { transform: scale(20); opacity: 0; }
+}
+
+/* Emoji de fogos */
+.firework {
+  position: absolute;
+  font-size: 30px;
+  animation: firework-launch 2s ease-out forwards;
+  z-index: 1;
+}
+
+@keyframes firework-launch {
+  0% { transform: translateY(0) scale(0.5); opacity: 1; }
+  50% { opacity: 1; }
+  100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+}
+
+@media (max-width: 700px) {
+  #gameBoard {
+    grid-template-rows: repeat(3, auto);
+    padding: 10px;
+  }
+  .tile {
+    width: 55px;
+    height: 75px;
+    font-size: 14px;
+  }
+  #manualModal > div {
+    max-width: 90vw;
+    padding: 20px;
+  }
+  #topBar {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .game-info {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Animações */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+.shake {
+  animation: shake 0.4s ease;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.pulse {
+  animation: pulse 0.5s ease;
+}
+
+.opponent-play-animation {
+  animation: floatUp 0.5s ease forwards;
+  background: rgba(255,255,255,0.9);
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  display: flex;
+  gap: 10px;
+  padding: 20px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  gap: 30px; /* Aumentei de 10px para 30px */
+  padding: 30px; /* Aumentei o padding interno */
+}
+
+@keyframes floatUp {
+  0% { transform: translate(-50%, -40%); opacity: 0; }
+  100% { transform: translate(-50%, -50%); opacity: 1; }
+}
+
+.tile.opponent-tile {
+  transform: scale(1.3);
+  margin: 0 10px; /* Espaço extra entre as peças */
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2); /* Sombra mais pronunciada */
+  transition: all 0.3s ease;
+}
+/* Botão de som */
+.sound-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.sound-btn:hover {
+  background: rgba(236, 240, 241, 0.95);
+  transform: scale(1.05);
+}
+
+.sound-icon {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  color: #2980b9;
+}
+
+.sound-btn.muted .sound-on {
+  display: none;
+}
+
+.sound-btn.muted .sound-muted {
+  display: block;
+}
+
+.sound-muted {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  color: #e74c3c;
+  display: none;
+}
+  </style>
+</head>
+<body>
+  <h1>QuimiKub</h1>
+
+  <!-- Tela inicial -->
+  <section id="startScreen" class="screen visible" aria-label="Tela inicial do jogo">
+    <button id="btnStart" class="btn" aria-label="Começar jogo">Começar jogo</button>
+    <button id="btnManualOpen" class="btn" aria-label="Abrir manual de instruções">Manual</button>
+    <button id="btnPeriodicTableOpen" class="btn" aria-label="Abrir tabela periódica">Tabela Periódica</button>
+  </section>
+
+  <!-- Modal da Tabela Periódica -->
+  <section id="periodicTableModal" role="dialog" aria-modal="true" aria-labelledby="periodicTableTitle">
+    <div>
+      <h2 id="periodicTableTitle">Tabela Periódica Interativa</h2>
+      <div class="periodic-table" id="periodicTableGrid"></div>
+      <div class="element-details" id="elementDetails">
+        <div class="element-info">
+          <h3 id="elementName">Nome do Elemento</h3>
+          <p><strong>Símbolo:</strong> <span id="elementSymbol"></span></p>
+          <p><strong>Número Atômico:</strong> <span id="elementNumber"></span></p>
+          <p><strong>Família:</strong> <span id="elementFamily"></span></p>
+          <p><strong>Valência:</strong> <span id="elementValence"></span></p>
+        </div>
+        <div class="atom-viewer">
+          <div class="atom-container" id="atomContainer">
+            <div class="atom-label">Selecione um elemento</div>
+          </div>
+        </div>
+      </div>
+      <button id="btnClosePeriodicTable">Fechar</button>
+    </div>
+  </section>
+
+  <!-- Tela do jogo -->
+  <section id="gameScreen" class="screen" aria-label="Tela do jogo">
+   <div id="topBar">
+<button id="toggleSound" class="sound-btn" aria-label="Ativar/Desativar Som">
+    <svg class="sound-icon" viewBox="0 0 24 24">
+      <path class="sound-on" d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z"/>
+      <path class="sound-off" d="M12,4L7,9H3V15H7L12,20V4M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M19,12C19,15.17 16.89,17.85 14,18.71V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23V5.29C16.89,6.15 19,8.83 19,12Z"/>
+    </svg>
+    <svg class="sound-muted" viewBox="0 0 24 24" style="display:none;">
+      <path d="M12,4L7,9H3V15H7L12,20V4M16,9V15H19V9H16M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12Z"/>
+      <line x1="2" y1="2" x2="22" y2="22" stroke="currentColor" stroke-width="2"/>
+   </svg>
+  </button>
+  <div id="accessibilityBar">
+    <button id="btnReadHand" class="btn" aria-label="Ler minhas peças">Ler Minhas Peças</button>
+  </div>
+  
+  <div class="game-info-container">
+    <div id="turnIndicator" class="game-info-item">
+      <i>Turno:</i> <span>Seu turno</span>
+    </div>
+    <div id="score" class="game-info-item">
+      <i>Você:</i> <span>0 pts</span>
+    </div>
+    <div id="timer" class="game-info-item">
+      <i>Tempo:</i> <span>00:00</span>
+    </div>
+    <div id="opponentScore" class="game-info-item">
+      <i>Oponente:</i> <span>0 pts</span>
+    </div>
+    <div class="game-info-item">
+      <i>Estoque:</i> <span id="stockCounter">0</span>
+    </div>
+  </div>
+</div>
+
+    <div id="gameBoard" aria-label="Área do tabuleiro de jogo">
+      <div id="opponentHand" aria-label="Mão do oponente" role="list"></div>
+      <div id="selected" aria-label="Peças selecionadas" role="list"></div>
+      <div id="playerHand" class="active-turn" aria-label="Sua mão" role="list"></div>
+    </div>
+
+    <div id="bottomBar">
+      <button id="btnBuy" class="btn" aria-label="Comprar peça do estoque">Comprar peça</button>
+      <button id="btnCheck" class="btn" aria-label="Verificar combinação">Verificar</button>
+      <button id="btnEndTurn" class="btn" aria-label="Finalizar turno">Finalizar turno</button>
+    </div>
+
+    <p id="message" role="alert" aria-live="assertive"></p>
+  </section>
+
+  <!-- Modal Manual -->
+  <section id="manualModal" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
+    <div>
+      <h2 id="manualTitle">Manual do QuimiKub</h2>
+      <p>Bem-vindo ao QuimiKub O objetivo do jogo é criar grupos de peças químicas válidos, que podem ser:</p>
+      <ul>
+        <li><strong>Séries da Tabela Periódica:</strong> Grupos de três ou mais elementos da mesma família (ex: Alcalinos, Halogênios)</li>
+        <li><strong>Compostos Químicos:</strong> Moléculas formadas corretamente (ex: H₂O, CO₂, NaCl)</li>
+        <li><strong>Séries Numéricas:</strong> Elementos com números atômicos em sequência (ex: H(1), He(2), Li(3))</li>
+      </ul>
+      <p><strong>Como jogar:</strong></p>
+      <ul>
+        <li>No seu turno, clique nas peças da sua mão para selecioná-las</li>
+        <li>Arraste ou clique para mover as peças selecionadas para a área central</li>
+        <li>Clique em "Verificar" para validar sua combinação</li>
+        <li>Combinações válidas são automaticamente jogadas no tabuleiro</li>
+        <li>Você pode comprar peças do estoque quando não conseguir jogar</li>
+        <li>Finalize seu turno quando terminar suas jogadas</li>
+        <li>O jogo termina quando um jogador ficar sem peças ou o estoque acabar</li>
+      </ul>
+      <p><strong>Pontuação:</strong></p>
+      <ul>
+        <li>Cada peça jogada vale 5 pontos</li>
+        <li>Bônus de 10 pontos por combinação válida</li>
+        <li>Bônus de 20 pontos por composto químico correto</li>
+      </ul>
+      <button id="btnManualClose" aria-label="Fechar manual">Fechar</button>
+    </div>
+  </section>
+
+  <!-- Modal de fim de jogo -->
+  <section id="endGameModal" role="dialog" aria-modal="true" aria-labelledby="endGameTitle">
+    <div>
+      <h2 id="endGameTitle">Fim de Jogo!</h2>
+      <div id="endGameResult" class="result"></div>
+      <div class="scores">
+        <div class="score" id="playerFinalScore">Você: 0 pontos</div>
+        <div class="score" id="opponentFinalScore">Oponente: 0 pontos</div>
+      </div>
+      <button id="btnPlayAgain">Jogar Novamente 🎮</button>
+    </div>
+  </section>
+     <!-- Substitua as linhas atuais por estas: -->
+<audio id="successSound" src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3" preload="auto" muted></audio>
+<audio id="errorSound" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3" preload="auto" muted></audio>
+<audio id="clickSound" src="https://assets.mixkit.co/sfx/preview/mixkit-modern-click-box-check-1120.mp3" preload="auto" muted></audio>
+  <script>
+    // ==== Dados e variáveis globais ====
+    const MAX_TURN_TIME = 80; // 80 segundos (1 minuto e 20 segundos)
+    const elements = [
+      { symbol: "H", name: "Hidrogênio", family: "Metais alcalinos", number: 1, valence: 1, color: "navy" },
+      { symbol: "O", name: "Oxigênio", family: "Calcogênios", number: 8, valence: 2, color: "red" },
+      { symbol: "Cl", name: "Cloro", family: "Halogênios", number: 17, valence: 1, color: "yellow" },
+      { symbol: "Na", name: "Sódio", family: "Metais alcalinos", number: 11, valence: 1, color: "orange" },
+      { symbol: "N", name: "Nitrogênio", family: "Familia do nitrogênio", number: 7, valence: 3, color: "green" },
+      { symbol: "Ca", name: "Cálcio", family: "Metais alcalinos terrosos", number: 20, valence: 2, color: "pink" },
+      { symbol: "Mg", name: "Magnésio", family: "Metais alcalinos terrosos", number: 12, valence: 2, color: "pink" },
+      { symbol: "C", name: "Carbono", family: "Familia do carbono", number: 6, valence: 4, color: "brown" },
+      { symbol: "K", name: "Potássio", family: "Metais alcalinos", number: 19, valence: 1, color: "orange" },
+      { symbol: "S", name: "Enxofre", family: "Calcogênios", number: 16, valence: 2, color: "red" },
+      { symbol: "F", name: "Flúor", family: "Halogênios", number: 9, valence: 1, color: "yellow" },
+      { symbol: "Br", name: "Bromo", family: "Halogênios", number: 35, valence: 1, color: "yellow" },
+      { symbol: "I", name: "Iodo", family: "Halogênios", number: 53, valence: 1, color: "yellow" },
+      { symbol: "Al", name: "Alumínio", family: "Família do Boro", number: 13, valence: 3, color: "purple" },
+      { symbol: "Ba", name: "Bário", family: "Metais alcalinos terrosos", number: 56, valence: 2, color: "pink" },
+      { symbol: "Cu", name: "Cobre", family: "Metais de transição", number: 29, valence: 2, color: "black" },
+      { symbol: "Zn", name: "Zinco", family: "Metais de transição", number: 30, valence: 2, color: "black" },
+      { symbol: "Li", name: "Lítio", family: "Metais alcalinos", number: 3, valence: 1, color: "orange" },
+      { symbol: "Be", name: "Berílio", family: "Metais alcalinos terrosos", number: 4, valence: 2, color: "pink" },
+      { symbol: "B", name: "Boro", family: "Família do Boro", number: 5, valence: 3, color: "purple" },
+      { symbol: "Si", name: "Silício", family: "Familia do carbono", number: 14, valence: 4, color: "brown" },
+      { symbol: "P", name: "Fósforo", family: "Familia do nitrogênio", number: 15, valence: 3, color: "green" },
+      { symbol: "Ag", name: "Prata", family: "Metais de transição", number: 47, valence: 1, color: "black" },
+      { symbol: "Pb", name: "Chumbo", family: "Familia do carbono", number: 82, valence: 2, color: "brown" },
+      { symbol: "Fe", name: "Ferro", family: "Metais de transição", number: 26, valence: 2, color: "black" },
+      { symbol: "Sr", name: "Estrôncio", family: "Metais alcalinos terrosos", number: 38, valence: 2, color: "pink" },
+      { symbol: "In", name: "Índio", family: "Família do Boro", number: 49, valence: 3, color: "purple" },
+      { symbol: "Ga", name: "Gálio", family: "Família do Boro", number: 31, valence: 3, color: "purple" },
+      { symbol: "Sn", name: "Estanho", family: "Familia do carbono", number: 50, valence: 4, color: "brown" },
+      { symbol: "Ge", name: "Germânio", family: "Familia do carbono", number: 32, valence: 4, color: "brown" },
+      { symbol: "Sb", name: "Antimônio", family: "Familia do nitrogênio", number: 51, valence: 3, color: "green" },
+      { symbol: "As", name: "Arsênio", family: "Familia do nitrogênio", number: 33, valence: 3, color: "green" },
+      { symbol: "Se", name: "Selênio", family: "Calcogênios", number: 34, valence: 2, color: "red" },
+      { symbol: "Ni", name: "Níquel", family: "Metais de transição", number: 28, valence: 2, color: "black" },
+      { symbol: "Hg", name: "Mercúrio", family: "Metais de transição", number: 80, valence: 2, color: "black" },
+      { symbol: "Ti", name: "Titânio", family: "Metais de transição", number: 22, valence: 4, color: "black" }
+    ];
+
+    const validCompounds = [
+      { formula: "HHO", name: "Água" },
+      { formula: "COO", name: "Dióxido de Carbono" },
+      { formula: "NaCl", name: "Cloreto de Sódio" },
+      { formula: "HCl", name: "Ácido Clorídrico" },
+      { formula: "CaO", name: "Óxido de Cálcio" },
+      { formula: "NHHH", name: "Amônia" },
+      { formula: "CHHHH", name: "Metano" },
+      { formula: "CHClClCl", name: "Tricloro-metano (Clorofórmio)" },
+      { formula: "CClClClCl", name: "Tetracloreto de Carbono" },
+      { formula: "NaOH", name: "Hidróxido de Sódio" },
+      { formula: "KCl", name: "Cloreto de Potássio" },
+      { formula: "LiF", name: "Fluoreto de Lítio" },
+      { formula: "NaF", name: "Fluoreto de Sódio" },
+      { formula: "HI", name: "Ácido Iodídrico" },
+      { formula: "HF", name: "Ácido Fluorídrico" },
+      { formula: "HBr", name: "Ácido Bromídrico" },
+      { formula: "MgO", name: "Óxido de Magnésio" },
+      { formula: "HHS", name: "Sulfeto de Hidrogênio" },
+      { formula: "SOOO", name: "Trióxido de Enxofre" },
+      { formula: "HHSOOOO", name: "Ácido Sulfúrico" },
+      { formula: "NOO", name: "Dióxido de Nitrogênio" },
+      { formula: "HNOOO", name: "Ácido Nítrico" },
+      { formula: "CaCOOO", name: "Carbonato de Cálcio" },
+      { formula: "FeFeOOO", name: "Óxido de Ferro (III)" },
+      { formula: "FeO", name: "Óxido de Ferro (II)" },
+      { formula: "ZnClCl", name: "Cloreto de Zinco" },
+      { formula: "AlClClCl", name: "Cloreto de Alumínio" },
+      { formula: "AgCl", name: "Cloreto de Prata" },
+      { formula: "AgNOOO", name: "Nitrato de Prata" },
+      { formula: "NH4Cl", name: "Cloreto de Amônio" },
+      { formula: "BaSOOOO", name: "Sulfato de Bário" },
+      { formula: "CaSOOOO", name: "Sulfato de Cálcio" },
+      { formula: "CuO", name: "Óxido de Cobre (II)" },
+      { formula: "CuClCl", name: "Cloreto de Cobre (II)" },
+      { formula: "PbO", name: "Óxido de Chumbo (II)" },
+      { formula: "PbClCl", name: "Cloreto de Chumbo (II)" },
+      { formula: "HHCOOO", name: "Ácido Carbônico" },
+      { formula: "NaNaCOOO", name: "Carbonato de Sódio" },
+      { formula: "NaHCOOO", name: "Bicarbonato de Sódio" },
+      { formula: "SiOO", name: "Dióxido de Silício" },
+      { formula: "BBOOO", name: "Trióxido de Diboro" },
+      { formula: "AlAlOOO", name: "Óxido de Alumínio" },
+      { formula: "CaClCl", name: "Cloreto de Cálcio" },
+      { formula: "MgClCl", name: "Cloreto de Magnésio" },
+      { formula: "KOH", name: "Hidróxido de Potássio" },
+      { formula: "LiOH", name: "Hidróxido de Lítio" },
+      { formula: "BaOOHH", name: "Hidróxido de Bário" },
+      { formula: "BeO", name: "Óxido de Berílio" },
+      { formula: "BeClCl", name: "Cloreto de Berílio" },
+      { formula: "SrClCl", name: "Cloreto de Estrôncio" },
+      { formula: "HgClCl", name: "Cloreto de Mercúrio(II) " },
+      { formula: "NiO", name: "Oxido de Níquel(II)" },
+      { formula: "NiS", name: "Sulfeto de Níquel" },
+      {formula: "CO", name: "Monóxido de Carbono"},
+      {formula: "NO", name: "Óxido Nítrico"},
+      {formula: "CS", name: "Monossulfeto de Carbono"},
+      {formula: "ICl", name: "Cloreto de Iodo"},
+      {formula: "SiO", name: "Monóxido de Silício"},
+      {formula: "SiSS", name: "Sulfeto de Silício"},
+      {formula: "AlFFF", name: "Fluoreto de Alumínio"},
+      {formula: "LiCl", name: "Cloreto de Lítio"},
+      {formula: "TiO", name: "Monóxido de Titânio"},
+      {formula: "TiOO", name: "Dióxido de Titânio"},
+      {formula: "NaNaO", name: "Óxido de sódio"},
+      {formula: "CaFF", name: "Fluoreto de Cálcio"},
+      {formula: "KBr", name: "Brometo de Potássio"},
+      {formula: "NaI", name: "Iodeto de Sódio"},
+      {formula: "LiH", name: "Hidreto de Lítio"},
+      {formula: "CaCC", name: "Carbeto de Cálcio"},
+      {formula: "LiLiLiN", name: "Nitrito de Lítio"}
+
+    ];
+    
+    // Dados completos dos 118 elementos para o visualizador de átomos
+    const atomElements = {
+      H: { name: "Hidrogênio", number: 1, protons: 1, neutrons: 0, electrons: [1], category: "não-metal" },
+      He: { name: "Hélio", number: 2, protons: 2, neutrons: 2, electrons: [2], category: "gás-nobre" },
+      Li: { name: "Lítio", number: 3, protons: 3, neutrons: 4, electrons: [2,1], category: "metal-alcalino" },
+      Be: { name: "Berílio", number: 4, protons: 4, neutrons: 5, electrons: [2,2], category: "metal-alcalino-terroso" },
+      B: { name: "Boro", number: 5, protons: 5, neutrons: 6, electrons: [2,3], category: "semimetal" },
+      C: { name: "Carbono", number: 6, protons: 6, neutrons: 6, electrons: [2,4], category: "não-metal" },
+      N: { name: "Nitrogênio", number: 7, protons: 7, neutrons: 7, electrons: [2,5], category: "não-metal" },
+      O: { name: "Oxigênio", number: 8, protons: 8, neutrons: 8, electrons: [2,6], category: "não-metal" },
+      F: { name: "Flúor", number: 9, protons: 9, neutrons: 10, electrons: [2,7], category: "halogênio" },
+      Ne: { name: "Neônio", number: 10, protons: 10, neutrons: 10, electrons: [2,8], category: "gás-nobre" },
+      Na: { name: "Sódio", number: 11, protons: 11, neutrons: 12, electrons: [2,8,1], category: "metal-alcalino" },
+      Mg: { name: "Magnésio", number: 12, protons: 12, neutrons: 12, electrons: [2,8,2], category: "metal-alcalino-terroso" },
+      Al: { name: "Alumínio", number: 13, protons: 13, neutrons: 14, electrons: [2,8,3], category: "metal" },
+      Si: { name: "Silício", number: 14, protons: 14, neutrons: 14, electrons: [2,8,4], category: "semimetal" },
+      P: { name: "Fósforo", number: 15, protons: 15, neutrons: 16, electrons: [2,8,5], category: "não-metal" },
+      S: { name: "Enxofre", number: 16, protons: 16, neutrons: 16, electrons: [2,8,6], category: "não-metal" },
+      Cl: { name: "Cloro", number: 17, protons: 17, neutrons: 18, electrons: [2,8,7], category: "halogênio" },
+      Ar: { name: "Argônio", number: 18, protons: 18, neutrons: 22, electrons: [2,8,8], category: "gás-nobre" },
+      K: { name: "Potássio", number: 19, protons: 19, neutrons: 20, electrons: [2,8,8,1], category: "metal-alcalino" },
+      Ca: { name: "Cálcio", number: 20, protons: 20, neutrons: 20, electrons: [2,8,8,2], category: "metal-alcalino-terroso" },
+      Sc: { name: "Escândio", number: 21, protons: 21, neutrons: 24, electrons: [2,8,9,2], category: "metal-transição" },
+      Ti: { name: "Titânio", number: 22, protons: 22, neutrons: 26, electrons: [2,8,10,2], category: "metal-transição" },
+      V: { name: "Vanádio", number: 23, protons: 23, neutrons: 28, electrons: [2,8,11,2], category: "metal-transição" },
+      Cr: { name: "Cromo", number: 24, protons: 24, neutrons: 28, electrons: [2,8,13,1], category: "metal-transição" },
+      Mn: { name: "Manganês", number: 25, protons: 25, neutrons: 30, electrons: [2,8,13,2], category: "metal-transição" },
+      Fe: { name: "Ferro", number: 26, protons: 26, neutrons: 30, electrons: [2,8,14,2], category: "metal-transição" },
+      Co: { name: "Cobalto", number: 27, protons: 27, neutrons: 32, electrons: [2,8,15,2], category: "metal-transição" },
+      Ni: { name: "Níquel", number: 28, protons: 28, neutrons: 31, electrons: [2,8,16,2], category: "metal-transição" },
+      Cu: { name: "Cobre", number: 29, protons: 29, neutrons: 35, electrons: [2,8,18,1], category: "metal-transição" },
+      Zn: { name: "Zinco", number: 30, protons: 30, neutrons: 35, electrons: [2,8,18,2], category: "metal-transição" },
+      Ga: { name: "Gálio", number: 31, protons: 31, neutrons: 39, electrons: [2,8,18,3], category: "metal" },
+      Ge: { name: "Germânio", number: 32, protons: 32, neutrons: 41, electrons: [2,8,18,4], category: "semimetal" },
+      As: { name: "Arsênio", number: 33, protons: 33, neutrons: 42, electrons: [2,8,18,5], category: "semimetal" },
+      Se: { name: "Selênio", number: 34, protons: 34, neutrons: 45, electrons: [2,8,18,6], category: "não-metal" },
+      Br: { name: "Bromo", number: 35, protons: 35, neutrons: 45, electrons: [2,8,18,7], category: "halogênio" },
+      Kr: { name: "Criptônio", number: 36, protons: 36, neutrons: 48, electrons: [2,8,18,8], category: "gás-nobre" },
+      Rb: { name: "Rubídio", number: 37, protons: 37, neutrons: 48, electrons: [2,8,18,8,1], category: "metal-alcalino" },
+      Sr: { name: "Estrôncio", number: 38, protons: 38, neutrons: 50, electrons: [2,8,18,8,2], category: "metal-alcalino-terroso" },
+      Y: { name: "Ítrio", number: 39, protons: 39, neutrons: 50, electrons: [2,8,18,9,2], category: "metal-transição" },
+      Zr: { name: "Zircônio", number: 40, protons: 40, neutrons: 51, electrons: [2,8,18,10,2], category: "metal-transição" },
+      Nb: { name: "Nióbio", number: 41, protons: 41, neutrons: 52, electrons: [2,8,18,12,1], category: "metal-transição" },
+      Mo: { name: "Molibdênio", number: 42, protons: 42, neutrons: 54, electrons: [2,8,18,13,1], category: "metal-transição" },
+      Tc: { name: "Tecnécio", number: 43, protons: 43, neutrons: 55, electrons: [2,8,18,13,2], category: "metal-transição" },
+      Ru: { name: "Rutênio", number: 44, protons: 44, neutrons: 57, electrons: [2,8,18,15,1], category: "metal-transição" },
+      Rh: { name: "Ródio", number: 45, protons: 45, neutrons: 58, electrons: [2,8,18,16,1], category: "metal-transição" },
+      Pd: { name: "Paládio", number: 46, protons: 46, neutrons: 60, electrons: [2,8,18,18], category: "metal-transição" },
+      Ag: { name: "Prata", number: 47, protons: 47, neutrons: 61, electrons: [2,8,18,18,1], category: "metal-transição" },
+      Cd: { name: "Cádmio", number: 48, protons: 48, neutrons: 64, electrons: [2,8,18,18,2], category: "metal-transição" },
+      In: { name: "Índio", number: 49, protons: 49, neutrons: 66, electrons: [2,8,18,18,3], category: "metal" },
+      Sn: { name: "Estanho", number: 50, protons: 50, neutrons: 69, electrons: [2,8,18,18,4], category: "metal" },
+      Sb: { name: "Antimônio", number: 51, protons: 51, neutrons: 71, electrons: [2,8,18,18,5], category: "semimetal" },
+      Te: { name: "Telúrio", number: 52, protons: 52, neutrons: 76, electrons: [2,8,18,18,6], category: "semimetal" },
+      I: { name: "Iodo", number: 53, protons: 53, neutrons: 74, electrons: [2,8,18,18,7], category: "halogênio" },
+      Xe: { name: "Xenônio", number: 54, protons: 54, neutrons: 77, electrons: [2,8,18,18,8], category: "gás-nobre" },
+      Cs: { name: "Césio", number: 55, protons: 55, neutrons: 78, electrons: [2,8,18,18,8,1], category: "metal-alcalino" },
+      Ba: { name: "Bário", number: 56, protons: 56, neutrons: 81, electrons: [2,8,18,18,8,2], category: "metal-alcalino-terroso" },
+      La: { name: "Lantânio", number: 57, protons: 57, neutrons: 82, electrons: [2,8,18,18,9,2], category: "lantanídeo" },
+      Ce: { name: "Cério", number: 58, protons: 58, neutrons: 82, electrons: [2,8,18,19,9,2], category: "lantanídeo" },
+      Pr: { name: "Praseodímio", number: 59, protons: 59, neutrons: 82, electrons: [2,8,18,21,8,2], category: "lantanídeo" },
+      Nd: { name: "Neodímio", number: 60, protons: 60, neutrons: 84, electrons: [2,8,18,22,8,2], category: "lantanídeo" },
+      Pm: { name: "Promécio", number: 61, protons: 61, neutrons: 84, electrons: [2,8,18,23,8,2], category: "lantanídeo" },
+      Sm: { name: "Samário", number: 62, protons: 62, neutrons: 88, electrons: [2,8,18,24,8,2], category: "lantanídeo" },
+      Eu: { name: "Európio", number: 63, protons: 63, neutrons: 89, electrons: [2,8,18,25,8,2], category: "lantanídeo" },
+      Gd: { name: "Gadolínio", number: 64, protons: 64, neutrons: 93, electrons: [2,8,18,25,9,2], category: "lantanídeo" },
+      Tb: { name: "Térbio", number: 65, protons: 65, neutrons: 94, electrons: [2,8,18,27,8,2], category: "lantanídeo" },
+      Dy: { name: "Disprósio", number: 66, protons: 66, neutrons: 97, electrons: [2,8,18,28,8,2], category: "lantanídeo" },
+      Ho: { name: "Hólmio", number: 67, protons: 67, neutrons: 98, electrons: [2,8,18,29,8,2], category: "lantanídeo" },
+      Er: { name: "Érbio", number: 68, protons: 68, neutrons: 99, electrons: [2,8,18,30,8,2], category: "lantanídeo" },
+      Tm: { name: "Túlio", number: 69, protons: 69, neutrons: 100, electrons: [2,8,18,31,8,2], category: "lantanídeo" },
+      Yb: { name: "Itérbio", number: 70, protons: 70, neutrons: 103, electrons: [2,8,18,32,8,2], category: "lantanídeo" },
+      Lu: { name: "Lutécio", number: 71, protons: 71, neutrons: 104, electrons: [2,8,18,32,9,2], category: "lantanídeo" },
+      Hf: { name: "Háfnio", number: 72, protons: 72, neutrons: 106, electrons: [2,8,18,32,10,2], category: "metal-transição" },
+      Ta: { name: "Tântalo", number: 73, protons: 73, neutrons: 108, electrons: [2,8,18,32,11,2], category: "metal-transição" },
+      W: { name: "Tungstênio", number: 74, protons: 74, neutrons: 110, electrons: [2,8,18,32,12,2], category: "metal-transição" },
+      Re: { name: "Rênio", number: 75, protons: 75, neutrons: 111, electrons: [2,8,18,32,13,2], category: "metal-transição" },
+      Os: { name: "Ósmio", number: 76, protons: 76, neutrons: 114, electrons: [2,8,18,32,14,2], category: "metal-transição" },
+      Ir: { name: "Irídio", number: 77, protons: 77, neutrons: 115, electrons: [2,8,18,32,15,2], category: "metal-transição" },
+      Pt: { name: "Platina", number: 78, protons: 78, neutrons: 117, electrons: [2,8,18,32,17,1], category: "metal-transição" },
+      Au: { name: "Ouro", number: 79, protons: 79, neutrons: 118, electrons: [2,8,18,32,18,1], category: "metal-transição" },
+      Hg: { name: "Mercúrio", number: 80, protons: 80, neutrons: 121, electrons: [2,8,18,32,18,2], category: "metal-transição" },
+      Tl: { name: "Tálio", number: 81, protons: 81, neutrons: 123, electrons: [2,8,18,32,18,3], category: "metal" },
+      Pb: { name: "Chumbo", number: 82, protons: 82, neutrons: 125, electrons: [2,8,18,32,18,4], category: "metal" },
+      Bi: { name: "Bismuto", number: 83, protons: 83, neutrons: 126, electrons: [2,8,18,32,18,5], category: "metal" },
+      Po: { name: "Polônio", number: 84, protons: 84, neutrons: 125, electrons: [2,8,18,32,18,6], category: "metal" },
+      At: { name: "Astato", number: 85, protons: 85, neutrons: 125, electrons: [2,8,18,32,18,7], category: "halogênio" },
+      Rn: { name: "Radônio", number: 86, protons: 86, neutrons: 136, electrons: [2,8,18,32,18,8], category: "gás-nobre" },
+      Fr: { name: "Frâncio", number: 87, protons: 87, neutrons: 136, electrons: [2,8,18,32,18,8,1], category: "metal-alcalino" },
+      Ra: { name: "Rádio", number: 88, protons: 88, neutrons: 138, electrons: [2,8,18,32,18,8,2], category: "metal-alcalino-terroso" },
+      Ac: { name: "Actínio", number: 89, protons: 89, neutrons: 138, electrons: [2,8,18,32,18,9,2], category: "actinídeo" },
+      Th: { name: "Tório", number: 90, protons: 90, neutrons: 142, electrons: [2,8,18,32,18,10,2], category: "actinídeo" },
+      Pa: { name: "Protactínio", number: 91, protons: 91, neutrons: 140, electrons: [2,8,18,32,20,9,2], category: "actinídeo" },
+      U: { name: "Urânio", number: 92, protons: 92, neutrons: 146, electrons: [2,8,18,32,21,9,2], category: "actinídeo" },
+      Np: { name: "Netúnio", number: 93, protons: 93, neutrons: 144, electrons: [2,8,18,32,22,9,2], category: "actinídeo" },
+      Pu: { name: "Plutônio", number: 94, protons: 94, neutrons: 150, electrons: [2,8,18,32,24,8,2], category: "actinídeo" },
+      Am: { name: "Amerício", number: 95, protons: 95, neutrons: 148, electrons: [2,8,18,32,25,8,2], category: "actinídeo" },
+      Cm: { name: "Cúrio", number: 96, protons: 96, neutrons: 151, electrons: [2,8,18,32,25,9,2], category: "actinídeo" },
+      Bk: { name: "Berquélio", number: 97, protons: 97, neutrons: 150, electrons: [2,8,18,32,27,8,2], category: "actinídeo" },
+      Cf: { name: "Califórnio", number: 98, protons: 98, neutrons: 153, electrons: [2,8,18,32,28,8,2], category: "actinídeo" },
+      Es: { name: "Einstênio", number: 99, protons: 99, neutrons: 153, electrons: [2,8,18,32,29,8,2], category: "actinídeo" },
+      Fm: { name: "Férmio", number: 100, protons: 100, neutrons: 157, electrons: [2,8,18,32,30,8,2], category: "actinídeo" },
+      Md: { name: "Mendelévio", number: 101, protons: 101, neutrons: 157, electrons: [2,8,18,32,31,8,2], category: "actinídeo" },
+      No: { name: "Nobélio", number: 102, protons: 102, neutrons: 157, electrons: [2,8,18,32,32,8,2], category: "actinídeo" },
+      Lr: { name: "Laurêncio", number: 103, protons: 103, neutrons: 159, electrons: [2,8,18,32,32,8,3], category: "actinídeo" },
+      Rf: { name: "Rutherfórdio", number: 104, protons: 104, neutrons: 157, electrons: [2,8,18,32,32,10,2], category: "metal-transição" },
+      Db: { name: "Dúbnio", number: 105, protons: 105, neutrons: 157, electrons: [2,8,18,32,32,11,2], category: "metal-transição" },
+      Sg: { name: "Seabórgio", number: 106, protons: 106, neutrons: 160, electrons: [2,8,18,32,32,12,2], category: "metal-transição" },
+      Bh: { name: "Bóhrio", number: 107, protons: 107, neutrons: 155, electrons: [2,8,18,32,32,13,2], category: "metal-transição" },
+      Hs: { name: "Hássio", number: 108, protons: 108, neutrons: 157, electrons: [2,8,18,32,32,14,2], category: "metal-transição" },
+      Mt: { name: "Meitnério", number: 109, protons: 109, neutrons: 159, electrons: [2,8,18,32,32,15,2], category: "metal-transição" },
+      Ds: { name: "Darmstádio", number: 110, protons: 110, neutrons: 161, electrons: [2,8,18,32,32,16,2], category: "metal-transição" },
+      Rg: { name: "Roentgênio", number: 111, protons: 111, neutrons: 161, electrons: [2,8,18,32,32,17,2], category: "metal-transição" },
+      Cn: { name: "Copernício", number: 112, protons: 112, neutrons: 173, electrons: [2,8,18,32,32,18,2], category: "metal-transição" },
+      Nh: { name: "Nihônio", number: 113, protons: 113, neutrons: 171, electrons: [2,8,18,32,32,18,3], category: "metal" },
+      Fl: { name: "Fleróvio", number: 114, protons: 114, neutrons: 175, electrons: [2,8,18,32,32,18,4], category: "metal" },
+      Mc: { name: "Moscóvio", number: 115, protons: 115, neutrons: 173, electrons: [2,8,18,32,32,18,5], category: "metal" },
+      Lv: { name: "Livermório", number: 116, protons: 116, neutrons: 177, electrons: [2,8,18,32,32,18,6], category: "metal" },
+      Ts: { name: "Tenesso", number: 117, protons: 117, neutrons: 177, electrons: [2,8,18,32,32,18,7], category: "halogênio" },
+      Og: { name: "Oganessônio", number: 118, protons: 118, neutrons: 176, electrons: [2,8,18,32,32,18,8], category: "gás-nobre" }
+    };
+
+    const allElements = [
+      // Linha 1
+      { symbol: "H", name: "Hidrogênio", family: "NonMetal", number: 1, valence: 1, row: 1, col: 1 },
+      { symbol: "He", name: "Hélio", family: "NobleGas", number: 2, valence: 0, row: 1, col: 18 },
+      
+      // Linha 2
+      { symbol: "Li", name: "Lítio", family: "AlkaliMetal", number: 3, valence: 1, row: 2, col: 1 },
+      { symbol: "Be", name: "Berílio", family: "AlkalineEarthMetal", number: 4, valence: 2, row: 2, col: 2 },
+      { symbol: "B", name: "Boro", family: "Metalloid", number: 5, valence: 3, row: 2, col: 13 },
+      { symbol: "C", name: "Carbono", family: "NonMetal", number: 6, valence: 4, row: 2, col: 14 },
+      { symbol: "N", name: "Nitrogênio", family: "NonMetal", number: 7, valence: 3, row: 2, col: 15 },
+      { symbol: "O", name: "Oxigênio", family: "NonMetal", number: 8, valence: 2, row: 2, col: 16 },
+      { symbol: "F", name: "Flúor", family: "Halogen", number: 9, valence: 1, row: 2, col: 17 },
+      { symbol: "Ne", name: "Neônio", family: "NobleGas", number: 10, valence: 0, row: 2, col: 18 },
+      
+      // Linha 3
+      { symbol: "Na", name: "Sódio", family: "AlkaliMetal", number: 11, valence: 1, row: 3, col: 1 },
+      { symbol: "Mg", name: "Magnésio", family: "AlkalineEarthMetal", number: 12, valence: 2, row: 3, col: 2 },
+      { symbol: "Al", name: "Alumínio", family: "Metal", number: 13, valence: 3, row: 3, col: 13 },
+      { symbol: "Si", name: "Silício", family: "Metalloid", number: 14, valence: 4, row: 3, col: 14 },
+      { symbol: "P", name: "Fósforo", family: "NonMetal", number: 15, valence: 3, row: 3, col: 15 },
+      { symbol: "S", name: "Enxofre", family: "NonMetal", number: 16, valence: 2, row: 3, col: 16 },
+      { symbol: "Cl", name: "Cloro", family: "Halogen", number: 17, valence: 1, row: 3, col: 17 },
+      { symbol: "Ar", name: "Argônio", family: "NobleGas", number: 18, valence: 0, row: 3, col: 18 },
+      
+      // Linha 4
+      { symbol: "K", name: "Potássio", family: "AlkaliMetal", number: 19, valence: 1, row: 4, col: 1 },
+      { symbol: "Ca", name: "Cálcio", family: "AlkalineEarthMetal", number: 20, valence: 2, row: 4, col: 2 },
+      { symbol: "Sc", name: "Escândio", family: "TransitionMetal", number: 21, valence: 3, row: 4, col: 3 },
+      { symbol: "Ti", name: "Titânio", family: "TransitionMetal", number: 22, valence: 4, row: 4, col: 4 },
+      { symbol: "V", name: "Vanádio", family: "TransitionMetal", number: 23, valence: 5, row: 4, col: 5 },
+      { symbol: "Cr", name: "Cromo", family: "TransitionMetal", number: 24, valence: 6, row: 4, col: 6 },
+      { symbol: "Mn", name: "Manganês", family: "TransitionMetal", number: 25, valence: 7, row: 4, col: 7 },
+      { symbol: "Fe", name: "Ferro", family: "TransitionMetal", number: 26, valence: 2, row: 4, col: 8 },
+      { symbol: "Co", name: "Cobalto", family: "TransitionMetal", number: 27, valence: 2, row: 4, col: 9 },
+      { symbol: "Ni", name: "Níquel", family: "TransitionMetal", number: 28, valence: 2, row: 4, col: 10 },
+      { symbol: "Cu", name: "Cobre", family: "TransitionMetal", number: 29, valence: 2, row: 4, col: 11 },
+      { symbol: "Zn", name: "Zinco", family: "TransitionMetal", number: 30, valence: 2, row: 4, col: 12 },
+      { symbol: "Ga", name: "Gálio", family: "Metal", number: 31, valence: 3, row: 4, col: 13 },
+      { symbol: "Ge", name: "Germânio", family: "Metalloid", number: 32, valence: 4, row: 4, col: 14 },
+      { symbol: "As", name: "Arsênio", family: "Metalloid", number: 33, valence: 3, row: 4, col: 15 },
+      { symbol: "Se", name: "Selênio", family: "NonMetal", number: 34, valence: 2, row: 4, col: 16 },
+      { symbol: "Br", name: "Bromo", family: "Halogen", number: 35, valence: 1, row: 4, col: 17 },
+      { symbol: "Kr", name: "Criptônio", family: "NobleGas", number: 36, valence: 0, row: 4, col: 18 },
+      
+      // Linha 5
+      { symbol: "Rb", name: "Rubídio", family: "AlkaliMetal", number: 37, valence: 1, row: 5, col: 1 },
+      { symbol: "Sr", name: "Estrôncio", family: "AlkalineEarthMetal", number: 38, valence: 2, row: 5, col: 2 },
+      { symbol: "Y", name: "Ítrio", family: "TransitionMetal", number: 39, valence: 3, row: 5, col: 3 },
+      { symbol: "Zr", name: "Zircônio", family: "TransitionMetal", number: 40, valence: 4, row: 5, col: 4 },
+      { symbol: "Nb", name: "Nióbio", family: "TransitionMetal", number: 41, valence: 5, row: 5, col: 5 },
+      { symbol: "Mo", name: "Molibdênio", family: "TransitionMetal", number: 42, valence: 6, row: 5, col: 6 },
+      { symbol: "Tc", name: "Tecnécio", family: "TransitionMetal", number: 43, valence: 7, row: 5, col: 7 },
+      { symbol: "Ru", name: "Rutênio", family: "TransitionMetal", number: 44, valence: 4, row: 5, col: 8 },
+      { symbol: "Rh", name: "Ródio", family: "TransitionMetal", number: 45, valence: 3, row: 5, col: 9 },
+      { symbol: "Pd", name: "Paládio", family: "TransitionMetal", number: 46, valence: 2, row: 5, col: 10 },
+      { symbol: "Ag", name: "Prata", family: "TransitionMetal", number: 47, valence: 1, row: 5, col: 11 },
+      { symbol: "Cd", name: "Cádmio", family: "TransitionMetal", number: 48, valence: 2, row: 5, col: 12 },
+      { symbol: "In", name: "Índio", family: "Metal", number: 49, valence: 3, row: 5, col: 13 },
+      { symbol: "Sn", name: "Estanho", family: "Metal", number: 50, valence: 4, row: 5, col: 14 },
+      { symbol: "Sb", name: "Antimônio", family: "Metalloid", number: 51, valence: 3, row: 5, col: 15 },
+      { symbol: "Te", name: "Telúrio", family: "Metalloid", number: 52, valence: 2, row: 5, col: 16 },
+      { symbol: "I", name: "Iodo", family: "Halogen", number: 53, valence: 1, row: 5, col: 17 },
+      { symbol: "Xe", name: "Xenônio", family: "NobleGas", number: 54, valence: 0, row: 5, col: 18 },
+      
+      // Linha 6
+      { symbol: "Cs", name: "Césio", family: "AlkaliMetal", number: 55, valence: 1, row: 6, col: 1 },
+      { symbol: "Ba", name: "Bário", family: "AlkalineEarthMetal", number: 56, valence: 2, row: 6, col: 2 },
+      { symbol: "La", name: "Lantânio", family: "Lanthanide", number: 57, valence: 3, row: 6, col: 3 },
+      { symbol: "Hf", name: "Háfnio", family: "TransitionMetal", number: 72, valence: 4, row: 6, col: 4 },
+      { symbol: "Ta", name: "Tântalo", family: "TransitionMetal", number: 73, valence: 5, row: 6, col: 5 },
+      { symbol: "W", name: "Tungstênio", family: "TransitionMetal", number: 74, valence: 6, row: 6, col: 6 },
+      { symbol: "Re", name: "Rênio", family: "TransitionMetal", number: 75, valence: 7, row: 6, col: 7 },
+      { symbol: "Os", name: "Ósmio", family: "TransitionMetal", number: 76, valence: 4, row: 6, col: 8 },
+      { symbol: "Ir", name: "Irídio", family: "TransitionMetal", number: 77, valence: 3, row: 6, col: 9 },
+      { symbol: "Pt", name: "Platina", family: "TransitionMetal", number: 78, valence: 2, row: 6, col: 10 },
+      { symbol: "Au", name: "Ouro", family: "TransitionMetal", number: 79, valence: 1, row: 6, col: 11 },
+      { symbol: "Hg", name: "Mercúrio", family: "TransitionMetal", number: 80, valence: 2, row: 6, col: 12 },
+      { symbol: "Tl", name: "Tálio", family: "Metal", number: 81, valence: 3, row: 6, col: 13 },
+      { symbol: "Pb", name: "Chumbo", family: "Metal", number: 82, valence: 2, row: 6, col: 14 },
+      { symbol: "Bi", name: "Bismuto", family: "Metal", number: 83, valence: 3, row: 6, col: 15 },
+      { symbol: "Po", name: "Polônio", family: "Metalloid", number: 84, valence: 2, row: 6, col: 16 },
+      { symbol: "At", name: "Astato", family: "Halogen", number: 85, valence: 1, row: 6, col: 17 },
+      { symbol: "Rn", name: "Radônio", family: "NobleGas", number: 86, valence: 0, row: 6, col: 18 },
+      
+      // Linha 7
+      { symbol: "Fr", name: "Frâncio", family: "AlkaliMetal", number: 87, valence: 1, row: 7, col: 1 },
+      { symbol: "Ra", name: "Rádio", family: "AlkalineEarthMetal", number: 88, valence: 2, row: 7, col: 2 },
+      { symbol: "Ac", name: "Actínio", family: "Actinide", number: 89, valence: 3, row: 7, col: 3 },
+      { symbol: "Rf", name: "Rutherfórdio", family: "TransitionMetal", number: 104, valence: 4, row: 7, col: 4 },
+      { symbol: "Db", name: "Dúbnio", family: "TransitionMetal", number: 105, valence: 5, row: 7, col: 5 },
+      { symbol: "Sg", name: "Seabórgio", family: "TransitionMetal", number: 106, valence: 6, row: 7, col: 6 },
+      { symbol: "Bh", name: "Bóhrio", family: "TransitionMetal", number: 107, valence: 7, row: 7, col: 7 },
+      { symbol: "Hs", name: "Hássio", family: "TransitionMetal", number: 108, valence: 4, row: 7, col: 8 },
+      { symbol: "Mt", name: "Meitnério", family: "TransitionMetal", number: 109, valence: 3, row: 7, col: 9 },
+      { symbol: "Ds", name: "Darmstádio", family: "TransitionMetal", number: 110, valence: 2, row: 7, col: 10 },
+      { symbol: "Rg", name: "Roentgênio", family: "TransitionMetal", number: 111, valence: 1, row: 7, col: 11 },
+      { symbol: "Cn", name: "Copernício", family: "TransitionMetal", number: 112, valence: 2, row: 7, col: 12 },
+      { symbol: "Nh", name: "Nihônio", family: "Metal", number: 113, valence: 3, row: 7, col: 13 },
+      { symbol: "Fl", name: "Fleróvio", family: "Metal", number: 114, valence: 4, row: 7, col: 14 },
+      { symbol: "Mc", name: "Moscóvio", family: "Metal", number: 115, valence: 3, row: 7, col: 15 },
+      { symbol: "Lv", name: "Livermório", family: "Metal", number: 116, valence: 2, row: 7, col: 16 },
+      { symbol: "Ts", name: "Tenesso", family: "Halogen", number: 117, valence: 1, row: 7, col: 17 },
+      { symbol: "Og", name: "Oganessônio", family: "NobleGas", number: 118, valence: 0, row: 7, col: 18 },
+      
+      // Lantanídeos (linha especial)
+      { symbol: "Ce", name: "Cério", family: "Lanthanide", number: 58, valence: 4, row: 8, col: 4 },
+      { symbol: "Pr", name: "Praseodímio", family: "Lanthanide", number: 59, valence: 3, row: 8, col: 5 },
+      { symbol: "Nd", name: "Neodímio", family: "Lanthanide", number: 60, valence: 3, row: 8, col: 6 },
+      { symbol: "Pm", name: "Promécio", family: "Lanthanide", number: 61, valence: 3, row: 8, col: 7 },
+      { symbol: "Sm", name: "Samário", family: "Lanthanide", number: 62, valence: 3, row: 8, col: 8 },
+      { symbol: "Eu", name: "Európio", family: "Lanthanide", number: 63, valence: 3, row: 8, col: 9 },
+      { symbol: "Gd", name: "Gadolínio", family: "Lanthanide", number: 64, valence: 3, row: 8, col: 10 },
+      { symbol: "Tb", name: "Térbio", family: "Lanthanide", number: 65, valence: 3, row: 8, col: 11 },
+      { symbol: "Dy", name: "Disprósio", family: "Lanthanide", number: 66, valence: 3, row: 8, col: 12 },
+      { symbol: "Ho", name: "Hólmio", family: "Lanthanide", number: 67, valence: 3, row: 8, col: 13 },
+      { symbol: "Er", name: "Érbio", family: "Lanthanide", number: 68, valence: 3, row: 8, col: 14 },
+      { symbol: "Tm", name: "Túlio", family: "Lanthanide", number: 69, valence: 3, row: 8, col: 15 },
+      { symbol: "Yb", name: "Itérbio", family: "Lanthanide", number: 70, valence: 3, row: 8, col: 16 },
+      { symbol: "Lu", name: "Lutécio", family: "Lanthanide", number: 71, valence: 3, row: 8, col: 17 },
+      
+      // Actinídeos (linha especial)
+      { symbol: "Th", name: "Tório", family: "Actinide", number: 90, valence: 4, row: 9, col: 4 },
+      { symbol: "Pa", name: "Protactínio", family: "Actinide", number: 91, valence: 5, row: 9, col: 5 },
+      { symbol: "U", name: "Urânio", family: "Actinide", number: 92, valence: 6, row: 9, col: 6 },
+      { symbol: "Np", name: "Netúnio", family: "Actinide", number: 93, valence: 5, row: 9, col: 7 },
+      { symbol: "Pu", name: "Plutônio", family: "Actinide", number: 94, valence: 4, row: 9, col: 8 },
+      { symbol: "Am", name: "Amerício", family: "Actinide", number: 95, valence: 3, row: 9, col: 9 },
+      { symbol: "Cm", name: "Cúrio", family: "Actinide", number: 96, valence: 3, row: 9, col: 10 },
+      { symbol: "Bk", name: "Berquélio", family: "Actinide", number: 97, valence: 3, row: 9, col: 11 },
+      { symbol: "Cf", name: "Califórnio", family: "Actinide", number: 98, valence: 3, row: 9, col: 12 },
+      { symbol: "Es", name: "Einstênio", family: "Actinide", number: 99, valence: 3, row: 9, col: 13 },
+      { symbol: "Fm", name: "Férmio", family: "Actinide", number: 100, valence: 3, row: 9, col: 14 },
+      { symbol: "Md", name: "Mendelévio", family: "Actinide", number: 101, valence: 3, row: 9, col: 15 },
+      { symbol: "No", name: "Nobélio", family: "Actinide", number: 102, valence: 3, row: 9, col: 16 },
+      { symbol: "Lr", name: "Laurêncio", family: "Actinide", number: 103, valence: 3, row: 9, col: 17 }
+    ];
+
+    let stock = [];
+    let playerHand = [];
+    let opponentHand = [];
+    let selectedTiles = [];
+    let playerScore = 0;
+    let opponentScore = 0;
+    let isPlayerTurn = true;
+    let gameBoard = [];
+    let soundEnabled = true; // Variável para controle global de som
+
+    // Timer
+    let timerInterval = null;
+    let secondsElapsed = 0;
+
+    // ==== Referências DOM ====
+    const startScreen = document.getElementById('startScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const btnStart = document.getElementById('btnStart');
+    const btnManualOpen = document.getElementById('btnManualOpen');
+    const manualModal = document.getElementById('manualModal');
+    const btnManualClose = document.getElementById('btnManualClose');
+    const opponentHandDiv = document.getElementById('opponentHand');
+    const playerHandDiv = document.getElementById('playerHand');
+    const selectedDiv = document.getElementById('selected');
+    const btnBuy = document.getElementById('btnBuy');
+    const btnCheck = document.getElementById('btnCheck');
+    const btnEndTurn = document.getElementById('btnEndTurn');
+    const messageEl = document.getElementById('message');
+    const timerEl = document.getElementById('timer').querySelector('span');
+    const stockCounter = document.getElementById('stockCounter');
+    const scoreEl = document.getElementById('score').querySelector('span');
+    const opponentScoreEl = document.getElementById('opponentScore').querySelector('span');
+    const turnIndicator = document.getElementById('turnIndicator').querySelector('span');
+    const btnPeriodicTableOpen = document.getElementById('btnPeriodicTableOpen');
+    const periodicTableModal = document.getElementById('periodicTableModal');
+    const periodicTableGrid = document.getElementById('periodicTableGrid');
+    const elementDetails = document.getElementById('elementDetails');
+    const elementName = document.getElementById('elementName');
+    const elementSymbol = document.getElementById('elementSymbol');
+    const elementNumber = document.getElementById('elementNumber');
+    const elementFamily = document.getElementById('elementFamily');
+    const elementValence = document.getElementById('elementValence');
+    const btnClosePeriodicTable = document.getElementById('btnClosePeriodicTable');
+    const endGameModal = document.getElementById('endGameModal');
+    const endGameResult = document.getElementById('endGameResult');
+    const playerFinalScore = document.getElementById('playerFinalScore');
+    const opponentFinalScore = document.getElementById('opponentFinalScore');
+    const btnPlayAgain = document.getElementById('btnPlayAgain');
+    const atomContainer = document.getElementById('atomContainer');
+
+    // ==== Funções utilitárias ====
+    // Renderizar tabela periódica
+    function renderPeriodicTable() {
+      periodicTableGrid.innerHTML = '';
+      
+      // Cria todas as células (9 linhas x 18 colunas)
+      for (let row = 1; row <= 9; row++) {
+        for (let col = 1; col <= 18; col++) {
+          const element = allElements.find(el => el.row === row && el.col === col);
+          const cell = document.createElement('div');
+          
+          if (element) {
+            cell.className = `element ${element.family}`;
+            cell.textContent = element.symbol;
+            cell.title = `${element.name} (${element.number})`;
+            cell.dataset.symbol = element.symbol;
+            
+            cell.addEventListener('click', () => {
+              showElementDetails(element);
+              renderAtom(element.symbol);
+            });
+          } else {
+            // Células vazias para manter a estrutura
+            cell.className = 'empty';
+          }
+          
+          periodicTableGrid.appendChild(cell);
+        }
+      }
+    }
+// ============ FUNÇÃO DO SOM DE CLIQUE ============
+ function playClickSound() {
+      if (!soundEnabled) return;
+      
+      const clickSound = document.getElementById('clickSound');
+      if (clickSound) {
+        try {
+          clickSound.currentTime = 0; // Reinicia o áudio
+          clickSound.play().catch(e => console.log("Erro ao tocar som:", e));
+        } catch (e) {
+          console.error("Erro no som:", e);
+        }
+      }
+    }
+    
+    // Função para tocar som de sucesso
+    function playSuccessSound() {
+      if (!soundEnabled) return;
+      
+      const sound = document.getElementById('successSound');
+      if (sound) {
+        sound.currentTime = 0;
+        sound.play().catch(e => console.log("Erro no som de sucesso:", e));
+      }
+    }
+    
+    // Função para tocar som de erro
+    function playErrorSound() {
+      if (!soundEnabled) return;
+      
+      const sound = document.getElementById('errorSound');
+      if (sound) {
+        sound.currentTime = 0;
+        sound.play().catch(e => console.log("Erro no som de erro:", e));
+      }
+    }
+
+
+
+    // Função para renderizar o átomo
+    function renderAtom(symbol) {
+      atomContainer.innerHTML = ''; // limpa antes
+
+      const el = atomElements[symbol];
+      if (!el) return;
+
+      // Título
+      /*
+      const label = document.createElement('div');
+      label.className = 'atom-label';
+      label.textContent = `${el.name} (${symbol}) - Número atômico: ${el.number}`;
+      atomContainer.appendChild(label);
+      */
+
+      // Núcleo
+      const core = document.createElement('div');
+      core.className = 'atom-core';
+
+      const proton = document.createElement('div');
+      proton.className = 'particle proton';
+      proton.innerHTML = `<div class="symbol">+</div><div class="count">${el.protons}</div>`;
+
+      const neutron = document.createElement('div');
+      neutron.className = 'particle neutron';
+      neutron.innerHTML = `<div class="symbol">±</div><div class="count">${el.neutrons}</div>`;
+
+      core.appendChild(proton);
+      core.appendChild(neutron);
+      atomContainer.appendChild(core);
+
+      // Contagem de elétrons
+      const totalElectrons = el.electrons.reduce((a, b) => a + b, 0);
+      /*
+  	const electronCount = document.createElement('div');
+  electronCount.className = 'electron-count';
+  electronCount.textContent = `${totalElectrons} e⁻`;
+  atomContainer.appendChild(electronCount);
+  */
+
+      // Desenhar camadas
+      const baseSize = 120;
+      el.electrons.forEach((count, i) => {
+        const orbit = document.createElement('div');
+        orbit.className = 'orbit';
+        orbit.style.setProperty('--ring-size', (baseSize + i * 40) + 'px');
+        orbit.style.setProperty('--speed', (6 + i * 3) + 's');
+
+        for (let j = 0; j < count; j++) {
+          const e = document.createElement('div');
+          e.className = 'electron';
+          e.style.setProperty('--a', (360 / count) * j + 'deg');
+          orbit.appendChild(e);
+        }
+
+        atomContainer.appendChild(orbit);
+      });
+    }
+
+    function showElementDetails(element) {
+      elementName.textContent = element.name;
+      elementSymbol.textContent = element.symbol;
+      elementNumber.textContent = element.number;
+      
+      // Traduzir família para português
+      const familyNames = {
+        'AlkaliMetal': 'Metais Alcalinos',
+        'AlkalineEarthMetal': 'Metais Alcalino-Terrosos',
+        'TransitionMetal': 'Metais de Transição',
+        'Metal': 'Outros Metais',
+        'Metalloid': 'Semimetais',
+        'NonMetal': 'Não Metais',
+        'Halogen': 'Halogênios',
+        'NobleGas': 'Gases Nobres',
+        'Lanthanide': 'Lantanídeos',
+        'Actinide': 'Actinídeos'
+      };
+      
+      elementFamily.textContent = familyNames[element.family] || element.family;
+      elementValence.textContent = element.valence;
+      
+      elementDetails.style.display = 'flex';
+    }
+
+    // Embaralhar array
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // Gerar peças do estoque com IDs únicos
+    function generateStock() {
+      stock = [];
+      let idCounter = 0;
+      
+      // Configuração personalizada de quantidades
+      const elementQuantities = {
+        "H": 8,   // Hidrogênio
+        "O": 8,   // Oxigênio
+        "Cl": 6,  // Cloro
+        "Na": 6,  // Sódio
+        "N": 5,   // Nitrogênio
+        "Ca": 4,  // Cálcio
+        "Mg": 4,  // Magnésio
+        "C": 4,   // Carbono
+        "K": 3,   // Potássio
+        "S": 3,   // Enxofre
+        "F": 3,   // Flúor
+        "Br": 3,  // Bromo
+        "I": 3,   // Iodo
+        "Al": 2,  // Alumínio
+        "Ba": 2,  // Bário
+        "Cu": 2,  // Cobre
+        "Zn": 2,  // Zinco
+        "Li": 2,  // Lítio
+        "Be": 2,  // Berílio
+        "B": 2,   // Boro
+        "Si": 2,  // Silício
+        "P": 2,   // Fósforo
+        "Ag": 2,  // Prata
+        "Pb": 2,  // Chumbo
+        "Fe": 2,  // Ferro
+        "In": 2,  // Índio
+        "Ga": 2,  // Gálio
+        "Sn": 2,  // Estanho
+        "Ge": 2,  // Germânio
+        "Sb": 2,  // Antimônio
+        "As": 2,  // Arsênio
+        "Se": 2,  // Selênio
+        "Ni": 2,  // Níquel
+        "Hg": 2,   // Mercúrio
+        "Ti": 2 // Titanio
+      };
+
+      // Gerar peças conforme a configuração
+      elements.forEach(el => {
+        const quantity = elementQuantities[el.symbol] || 0;
+        for (let i = 0; i < quantity; i++) {
+          stock.push({
+            id: idCounter++,
+            symbol: el.symbol,
+            name: el.name,
+            family: el.family,
+            number: el.number,
+            valence: el.valence
+          });
+        }
+      });
+
+      shuffle(stock);
+    }
+
+    // Atualizar contador do estoque
+    function updateStockCounter() {
+      stockCounter.textContent = stock.length;
+      btnBuy.disabled = stock.length === 0 || !isPlayerTurn;
+      
+      // Verifica se o estoque acabou
+      if (stock.length === 0) {
+        checkEndGame();
+      }
+    }
+
+    // Atualizar pontuação do jogador
+    function updatePlayerScore(pointsToAdd = 0) {
+      playerScore += pointsToAdd;
+      scoreEl.textContent = `${playerScore} pts`;
+      if (pointsToAdd > 0) {
+        document.getElementById('score').classList.add('pulse');
+        setTimeout(() => document.getElementById('score').classList.remove('pulse'), 500);
+      }
+    }
+    
+    // Atualizar pontuação do oponente
+    function updateOpponentScore(pointsToAdd = 0) {
+      opponentScore += pointsToAdd;
+      opponentScoreEl.textContent = `${opponentScore} pts`;
+      if (pointsToAdd > 0) {
+        document.getElementById('opponentScore').classList.add('pulse');
+        setTimeout(() => document.getElementById('opponentScore').classList.remove('pulse'), 500);
+      }
+    }
+
+    // Alternar turno
+    function toggleTurn() {
+      isPlayerTurn = !isPlayerTurn;
+      
+      if (isPlayerTurn) {
+        turnIndicator.textContent = "Seu turno";
+        playerHandDiv.classList.add('active-turn');
+        btnBuy.disabled = stock.length === 0; // Reativa o botão se houver peças
+        btnCheck.disabled = false;
+        startTimer();
+      } else {
+        turnIndicator.textContent = "Oponente";
+        playerHandDiv.classList.remove('active-turn');
+        btnBuy.disabled = true;
+        btnCheck.disabled = true;
+        clearInterval(timerInterval);
+        
+        setTimeout(() => {
+          opponentPlay();
+        }, 1500);
+      }
+      
+      document.getElementById('turnIndicator').classList.add('pulse');
+      setTimeout(() => document.getElementById('turnIndicator').classList.remove('pulse'), 500);
+    }
+
+    // Jogada do oponente (simplificada)
+    function showOpponentPlay(combination) {
+      const animationContainer = document.createElement('div');
+      animationContainer.className = 'opponent-play-animation';
+      
+      combination.tiles.forEach(tile => {
+        const tileEl = document.createElement('div');
+        tileEl.className = 'tile opponent-tile';
+        tileEl.innerHTML = `
+          <div class="number">${tile.number}</div>
+          <div class="symbol">${tile.symbol}</div>
+          <div class="name">${tile.name}</div>
+        `;
+        animationContainer.appendChild(tileEl);
+      });
+
+      document.body.appendChild(animationContainer);
+
+      setTimeout(() => {
+        animationContainer.style.transition = 'all 0.5s ease';
+        animationContainer.style.opacity = '0';
+        animationContainer.style.transform = 'translate(-50%, -50%) scale(0.8)';
+        
+        setTimeout(() => {
+          document.body.removeChild(animationContainer);
+        }, 500);
+      }, 2000);
+    }
+
+    function opponentPlay() {
+      const possibleCombination = findPossibleCombination(opponentHand);
+      
+      if (possibleCombination) {
+        showOpponentPlay(possibleCombination);
+        
+        setTimeout(() => {
+          gameBoard.push(possibleCombination);
+          possibleCombination.tiles.forEach(tile => {
+            const index = opponentHand.findIndex(t => t.id === tile.id);
+            if (index !== -1) opponentHand.splice(index, 1);
+          });
+          
+          // Atualiza pontuação do oponente
+          const pointsEarned = possibleCombination.tiles.length * 5 + 
+                             (possibleCombination.type.includes("Composto") ? 20 : 10);
+          updateOpponentScore(pointsEarned);
+          
+          showMessage(`Oponente jogou ${possibleCombination.type} (${possibleCombination.tiles.map(t => t.symbol).join('')})`, 3000);
+          renderHand(opponentHand, opponentHandDiv, false);
+          
+          // Verificar vitória do oponente
+          if (opponentHand.length === 0) {
+            showMessage("O oponente venceu o jogo!", 0);
+            endGame(false);
+            return;
+          }
+        }, 500);
+      } else if (stock.length > 0) {
+        const tile = stock.pop();
+        opponentHand.push(tile);
+        showMessage("Oponente comprou uma peça", 2000);
+        renderHand(opponentHand, opponentHandDiv, false);
+      }
+      
+      updateStockCounter();
+      toggleTurn();
+    }
+
+    // Encontrar combinação possível na mão
+    function findPossibleCombination(hand) {
+      // Verificar séries por família
+      const families = {};
+      hand.forEach(tile => {
+        if (!families[tile.family]) families[tile.family] = [];
+        families[tile.family].push(tile);
+      });
+      
+      for (const family in families) {
+        if (families[family].length >= 3) {
+          return {
+            type: `Série de ${family}`,
+            tiles: families[family].slice(0, 3),
+            valid: true
+          };
+        }
+      }
+      
+      // Verificar sequência numérica
+      const sortedByNumber = [...hand].sort((a, b) => a.number - b.number);
+      for (let i = 0; i < sortedByNumber.length - 2; i++) {
+        if (sortedByNumber[i].number + 1 === sortedByNumber[i+1].number && 
+            sortedByNumber[i].number + 2 === sortedByNumber[i+2].number) {
+          return {
+            type: "Sequência numérica",
+            tiles: sortedByNumber.slice(i, i+3),
+            valid: true
+          };
+        }
+      }
+      
+      // Verificar compostos químicos (2 peças)
+      if (hand.length >= 2) {
+        // Verifica todas as combinações possíveis de 2 peças
+        for (let i = 0; i < hand.length - 1; i++) {
+          for (let j = i + 1; j < hand.length; j++) {
+            const formula1 = hand[i].symbol + hand[j].symbol;
+            const formula2 = hand[j].symbol + hand[i].symbol;
+            
+            const validCompound1 = validCompounds.find(c => c.formula === formula1);
+            const validCompound2 = validCompounds.find(c => c.formula === formula2);
+            
+            if (validCompound1) {
+              return {
+                type: `Composto: ${validCompound1.name}`,
+                tiles: [hand[i], hand[j]],
+                valid: true
+              };
+            }
+            
+            if (validCompound2) {
+              return {
+                type: `Composto: ${validCompound2.name}`,
+                tiles: [hand[j], hand[i]],
+                valid: true
+              };
+            }
+          }
+        }
+      }
+      
+      return null;
+    }
+
+    // Renderizar peças na mão (player ou oponente)
+    function renderHand(hand, container, isPlayer) {
+      container.innerHTML = '';
+      
+      hand.forEach(tile => {
+        const tileEl = document.createElement('div');
+        tileEl.className = 'tile';
+        tileEl.dataset.id = tile.id;
+        
+        // Configuração comum a todas as peças
+        tileEl.innerHTML = `
+          <div class="number">${tile.number}</div>
+          <div class="symbol">${tile.symbol}</div>
+          <div class="name">${tile.name}</div>
+        `;
+
+        if (isPlayer) {
+          // Aplica cor específica do elemento
+          const element = elements.find(el => el.symbol === tile.symbol);
+          if (element) tileEl.style.color = element.color;
+          
+          // Configura interatividade
+          tileEl.draggable = true;
+          tileEl.addEventListener('click', () => toggleSelect(tile.id));
+          tileEl.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', tile.id);
+          });
+
+          // Destaca se selecionado
+          if (selectedTiles.some(t => t.id === tile.id)) {
+            tileEl.classList.add('selected');
+          }
+        } else {
+          // Verso da peça para o oponente
+          tileEl.className = 'tile back';
+        }
+        
+        container.appendChild(tileEl);
+      });
+    }
+
+    function renderSelected() {
+      selectedDiv.innerHTML = '';
+      
+      if (selectedTiles.length === 0) {
+        selectedDiv.textContent = "Clique ou arraste peças aqui";
+        selectedDiv.className = '';
+        return;
+      }
+
+      // Valida a combinação
+      const validation = validateCombination(selectedTiles);
+      selectedDiv.className = validation.valid ? 'valid' : 'invalid';
+
+      // Renderiza cada peça selecionada
+      selectedTiles.forEach(tile => {
+        const tileEl = document.createElement('div');
+        tileEl.className = 'tile selected';
+        tileEl.dataset.id = tile.id;
+        
+        // Mantém a cor original mesmo durante validação
+        const element = elements.find(el => el.symbol === tile.symbol);
+        if (element) tileEl.style.color = element.color;
+        
+        tileEl.innerHTML = `
+          <div class="number">${tile.number}</div>
+          <div class="symbol">${tile.symbol}</div>
+          <div class="name">${tile.name}</div>
+        `;
+
+        // Configura drag novamente
+        tileEl.draggable = true;
+        tileEl.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', tile.id);
+        });
+        tileEl.addEventListener('click', () => toggleSelect(tile.id));
+
+        selectedDiv.appendChild(tileEl);
+      });
+    }
+
+    // Alterna seleção da peça pelo id
+    function toggleSelect(id) {
+      if (!isPlayerTurn) return;
+      
+      const tileIndex = selectedTiles.findIndex(t => t.id === id);
+      if (tileIndex === -1) {
+        const tile = playerHand.find(t => t.id === id);
+        if (!tile) {
+          showMessage("Peça não está na sua mão.");
+          return;
+        }
+        selectedTiles.push(tile);
+      } else {
+        selectedTiles.splice(tileIndex, 1);
+      }
+      
+      renderHand(playerHand, playerHandDiv, true);
+      renderSelected();
+      clearMessage();
+    }
+
+    // Comprar peça do estoque
+    function buyTile() {
+      if (!isPlayerTurn || stock.length === 0) return;
+      
+      const tile = stock.pop();
+      playerHand.push(tile);
+      renderHand(playerHand, playerHandDiv, true);
+      updateStockCounter();
+      showMessage("Você comprou uma peça do estoque", 2000);
+      
+      // Desabilita o botão de comprar após a compra
+      btnBuy.disabled = true;
+      
+      // Mostra o botão para finalizar o turno
+      btnEndTurn.style.display = 'block';
+    }
+
+    // Mensagem temporária para o jogador
+    function showMessage(msg, duration = 3000, isSuccess = false) {
+      messageEl.textContent = msg;
+      messageEl.className = isSuccess ? "success" : "";
+      
+      if (duration > 0) {
+        clearTimeout(messageEl._timeout);
+        messageEl._timeout = setTimeout(() => {
+          messageEl.textContent = "";
+          messageEl.className = "";
+        }, duration);
+      }
+    }
+
+    function clearMessage() {
+      messageEl.textContent = "";
+      messageEl.className = "";
+      clearTimeout(messageEl._timeout);
+    }
+  
+    function validateCombination(selected) {
+      // Primeiro verifica se é um composto químico válido (pode ter 2 peças)
+      if (selected.length >= 2) {
+        // Cria a fórmula sem ordenar (mantém a ordem original)
+        const formula = selected.map(t => t.symbol).join('');
+        
+        // Verifica se a fórmula existe na lista de compostos válidos
+        const validCompound = validCompounds.find(c => c.formula === formula);
+
+        if (validCompound) {
+          return {
+            valid: true,
+            message: `${validCompound.name} formado corretamente!`,
+            type: `Composto: ${validCompound.name}`,
+            tiles: selected
+          };
+        }
+
+        // Tenta também a versão ordenada para casos como NaCl/ClNa
+        const sortedFormula = [...selected].sort((a, b) => a.symbol.localeCompare(b.symbol))
+                              .map(t => t.symbol).join('');
+        const validSortedCompound = validCompounds.find(c => c.formula === sortedFormula);
+        
+        if (validSortedCompound) {
+          return {
+            valid: true,
+            message: `${validSortedCompound.name} formado corretamente!`,
+            type: `Composto: ${validSortedCompound.name}`,
+            tiles: selected
+          };
+        }
+      }
+
+      // Para séries ou sequências, mantemos o mínimo de 3 peças
+      if (selected.length < 3) {
+        return { 
+          valid: false, 
+          message: selected.length === 2 
+            ? "Não é um composto válido. Mínimo 3 peças para séries/sequências" 
+            : "Mínimo 2 peças para compostos ou 3 para séries/sequências" 
+        };
+      }
+
+      // Verifica séries por família (mesma família)
+      const familySet = new Set(selected.map(t => t.family));
+      if (familySet.size === 1) {
+        return {
+          valid: true,
+          message: `Série de ${selected[0].family} válida!`,
+          type: `Série de ${selected[0].family}`,
+          tiles: selected
+        };
+      }
+
+      // Verifica sequência numérica (números atômicos em ordem)
+      const sortedByNumber = [...selected].sort((a, b) => a.number - b.number);
+      let isSequence = true;
+      for (let i = 1; i < sortedByNumber.length; i++) {
+        if (sortedByNumber[i].number !== sortedByNumber[i-1].number + 1) {
+          isSequence = false;
+          break;
+        }
+      }
+      if (isSequence) {
+        return {
+          valid: true,
+          message: "Sequência numérica válida!",
+          type: "Sequência numérica",
+          tiles: sortedByNumber
+        };
+      }
+
+      // Se não passou em nenhuma validação
+      return { 
+        valid: false, 
+        message: "Combinação inválida. Não é um composto conhecido, série ou sequência." 
+      };
+    }
+
+    // Verificar combinação
+   function checkCombination() {
+  if (!isPlayerTurn) return;
+  
+  const validation = validateCombination(selectedTiles);
+  
+  if (validation.valid) {
+    // Toca som de sucesso
+    const successSound = document.getElementById('successSound');
+    successSound.currentTime = 0;
+    successSound.play();
+    
+    // Adiciona ao tabuleiro
+    gameBoard.push({
+      type: validation.type,
+      tiles: [...selectedTiles],
+      valid: true
+    }); // Faltava fechar esta chave e parêntese
+    
+    // Remove peças selecionadas da mão
+    selectedTiles.forEach(tile => {
+      const index = playerHand.findIndex(t => t.id === tile.id);
+      if (index !== -1) playerHand.splice(index, 1);
+    });
+    
+    // Atualiza pontuação
+    const pointsEarned = selectedTiles.length * 5 + 
+                       (validation.type.includes("Composto") ? 20 : 10);
+    updatePlayerScore(pointsEarned);
+    selectedTiles = [];
+    renderHand(playerHand, playerHandDiv, true);
+    renderSelected();
+    showMessage(validation.message, 3000, true);
+    btnEndTurn.style.display = 'block';
+    
+    // Verificar vitória
+    if (playerHand.length === 0) {
+      showMessage("Parabéns! Você venceu o jogo!", 0, true);
+      endGame(true);
+    }
+  } else {
+    // Toca som de erro
+    const errorSound = document.getElementById('errorSound');
+    errorSound.currentTime = 0;
+    errorSound.play();
+    
+    showMessage(validation.message, 3000);
+    selectedDiv.classList.add('shake');
+    setTimeout(() => selectedDiv.classList.remove('shake'), 500);
+  }
+}
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(secondsElapsed / 60);
+      const seconds = secondsElapsed % 60;
+      timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      // Calcula o tempo restante
+      const timeLeft = MAX_TURN_TIME - secondsElapsed;
+      
+      // Alerta visual quando faltam 10 segundos
+      if (timeLeft <= 10) {
+        document.getElementById('timer').style.backgroundColor = '#e74c3c';
+        document.getElementById('timer').style.fontWeight = 'bold';
+        
+        // Piscar quando faltam 5 segundos ou menos
+        if (timeLeft <= 5) {
+          document.getElementById('timer').classList.add('pulse');
+        } else {
+          document.getElementById('timer').classList.remove('pulse');
+        }
+      } else {
+        document.getElementById('timer').style.backgroundColor = '#2980b9';
+        document.getElementById('timer').style.fontWeight = '';
+        document.getElementById('timer').classList.remove('pulse');
+      }
+    }
+
+    // Finalizar turno
+    function endTurn() {
+      if (!isPlayerTurn || selectedTiles.length > 0) return;
+      
+      btnEndTurn.style.display = 'none';
+      toggleTurn();
+    }
+
+    // Verificar condições de fim de jogo
+     function checkEndGame() {
+      // Se o estoque acabou e ambos os jogadores ainda têm peças
+      if (stock.length === 0 && playerHand.length > 0 && opponentHand.length > 0) {
+        // Agora só considera os pontos, não o número de peças
+        if (playerScore > opponentScore) {
+          endGame(true);
+        } else if (opponentScore > playerScore) {
+          endGame(false);
+        } else {
+          // Empate total
+          endGame(null);
+        }
+      }
+    }
+    // Criar efeitos de celebração
+    function createCelebrationEffects() {
+      const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+      const emojis = ['🎉', '🎊', '✨', '💥', '🔥', '🌟', '🏆', '👑'];
+      
+      // Confetes
+      for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDuration = `${Math.random() * 3 + 2}s`;
+        confetti.style.animationDelay = `${Math.random() * 2}s`;
+        endGameModal.querySelector('div').appendChild(confetti);
+      }
+      
+      // Explosões
+      for (let i = 0; i < 10; i++) {
+        setTimeout(() => {
+          const explosion = document.createElement('div');
+          explosion.className = 'explosion';
+          explosion.style.left = `${Math.random() * 80 + 10}%`;
+          explosion.style.top = `${Math.random() * 80 + 10}%`;
+          explosion.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          endGameModal.querySelector('div').appendChild(explosion);
+          
+          setTimeout(() => {
+            explosion.remove();
+          }, 1000);
+        }, i * 300);
+      }
+      
+      // Fogos de artifício (emojis)
+      for (let i = 0; i < 20; i++) {
+        setTimeout(() => {
+          const firework = document.createElement('div');
+          firework.className = 'firework';
+          firework.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          firework.style.left = `${Math.random() * 80 + 10}%`;
+          firework.style.bottom = '0';
+          firework.style.color = colors[Math.floor(Math.random() * colors.length)];
+          endGameModal.querySelector('div').appendChild(firework);
+          
+          setTimeout(() => {
+            firework.remove();
+          }, 2000);
+        }, i * 150);
+      }
+    }
+
+    // Mostrar tela de fim de jogo
+   function showEndGameScreen(playerWon) {
+      playerFinalScore.textContent = `Você: ${playerScore} pontos`;
+      opponentFinalScore.textContent = `Oponente: ${opponentScore} pontos`;
+      
+      if (playerWon === true) {
+        if (playerHand.length === 0) {
+          endGameResult.textContent = "🎉 Vitória! Você ficou sem peças primeiro! 🎉";
+        } else {
+          endGameResult.textContent = "🎉 Vitória! Você teve mais pontos! 🎉";
+        }
+        endGameResult.className = "result winner";
+        createCelebrationEffects();
+      } else if (playerWon === false) {
+        if (opponentHand.length === 0) {
+          endGameResult.textContent = "😢 Derrota! O oponente ficou sem peças primeiro!";
+        } else {
+          endGameResult.textContent = "😢 Derrota! O oponente teve mais pontos!";
+        }
+        endGameResult.className = "result loser";
+      } else {
+        endGameResult.textContent = "🤝 Empate! Pontuações iguais!";
+        endGameResult.className = "result draw";
+      }
+      
+      endGameModal.style.display = 'flex';
+    }
+
+    // Finalizar jogo
+    function endGame(playerWon) {
+      clearInterval(timerInterval);
+      isPlayerTurn = false;
+      btnBuy.disabled = true;
+      btnCheck.disabled = true;
+      btnEndTurn.disabled = true;
+      
+      // Bônus por vencer
+      if (playerWon === true) {
+        updatePlayerScore(50);
+      } else if (playerWon === false) {
+        updateOpponentScore(50);
+      }
+      
+      // Mostra a tela de fim de jogo
+      setTimeout(() => {
+        showEndGameScreen(playerWon);
+      }, 1000);
+    }
+
+    // Iniciar timer
+    function startTimer() {
+      clearInterval(timerInterval);
+      secondsElapsed = 0;
+      updateTimerDisplay();
+      
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        updateTimerDisplay();
+        
+        // Verifica se o tempo acabou
+        if (secondsElapsed >= MAX_TURN_TIME) {
+          timeUp();
+        }
+      }, 1000);
+    }
+
+    function timeUp() {
+      clearInterval(timerInterval);
+      showMessage("Tempo esgotado! Seu turno acabou.", 3000);
+      
+      if (isPlayerTurn) {
+        // Se o jogador tinha peças selecionadas, devolve para a mão
+        if (selectedTiles.length > 0) {
+          selectedTiles.forEach(tile => {
+            if (!playerHand.some(t => t.id === tile.id)) {
+              playerHand.push(tile);
+            }
+          });
+          selectedTiles = [];
+          renderHand(playerHand, playerHandDiv, true);
+          renderSelected();
+        }
+        
+        // Finaliza o turno automaticamente
+        endTurn();
+      }
+    }
+
+    // Manipulação de drag and drop
+    function handleDragStart(e) {
+      if (!isPlayerTurn) {
+        e.preventDefault();
+        return;
+      }
+      
+      const tileId = parseInt(e.target.dataset.id);
+      e.dataTransfer.setData('text/plain', tileId.toString());
+      e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleDragOver(e) {
+      if (!isPlayerTurn) {
+        e.preventDefault();
+        return;
+      }
+      
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    }
+
+    function handleDrop(e) {
+      if (!isPlayerTurn) {
+        e.preventDefault();
+        return;
+      }
+      
+      e.preventDefault();
+      const tileId = parseInt(e.dataTransfer.getData('text/plain'));
+      
+      // Se soltou na área de seleção, adiciona às selecionadas
+      if (e.target.id === 'selected' || e.target.parentElement.id === 'selected') {
+        toggleSelect(tileId);
+      }
+    }
+document.getElementById('toggleSound').addEventListener('click', function() {
+  soundEnabled = !soundEnabled;
+  
+  if (soundEnabled) {
+    this.classList.remove('muted');
+    // Mostra ícone de som ligado
+    this.querySelector('.sound-on').style.display = 'block';
+    this.querySelector('.sound-muted').style.display = 'none';
+  } else {
+    this.classList.add('muted');
+    // Mostra ícone de som desligado
+    this.querySelector('.sound-on').style.display = 'none';
+    this.querySelector('.sound-muted').style.display = 'block';
+  }
+  
+  playClickSound(); // Feedback ao alternar
+});
+document.getElementById('toggleSound').style.display = 'none';
+
+    // Iniciar novo jogo
+    function startGame() {
+      // Resetar estado do jogo
+      generateStock();
+      playerHand = [];
+      opponentHand = [];
+      selectedTiles = [];
+      gameBoard = [];
+      playerScore = 0;
+      opponentScore = 0;
+      isPlayerTurn = true;
+      document.getElementById('btnReadHand').style.display = 'block';
+      btnBuy.disabled = stock.length === 0;
+      btnEndTurn.style.display = 'none';
+      
+      // Distribuir peças iniciais (14 para cada jogador)
+      for (let i = 0; i < 14; i++) {
+        playerHand.push(stock.pop());
+        opponentHand.push(stock.pop());
+      }
+      
+      // Iniciar UI
+      startScreen.classList.remove('visible');
+      gameScreen.classList.add('visible');
+      renderHand(playerHand, playerHandDiv, true);
+      renderHand(opponentHand, opponentHandDiv, false);
+      renderSelected();
+      updateStockCounter();
+      updatePlayerScore();
+      updateOpponentScore();
+      startTimer();
+      btnEndTurn.style.display = 'none';
+      turnIndicator.textContent = "Seu turno";
+      playerHandDiv.classList.add('active-turn');
+      clearMessage();
+      
+      // Configurar drag and drop
+      selectedDiv.addEventListener('dragover', handleDragOver);
+      selectedDiv.addEventListener('drop', handleDrop);
+    }
+
+    // Função para ler as peças na mão do jogador
+    function readPlayerHand() {
+      if (!isPlayerTurn || playerHand.length === 0) return;
+      
+      // Cria uma mensagem com todas as peças
+      const handDescription = playerHand.map(tile => 
+        `${tile.name} (${tile.symbol})`
+      ).join(', ');
+      
+      const message = `Você tem ${playerHand.length} peças: ${handDescription}`;
+        document.getElementById('toggleSound').style.display = 'block';
+
+      // Usa a API de síntese de voz do navegador
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(message);
+        utterance.lang = 'pt-BR';
+        utterance.rate = 0.9; // Velocidade um pouco mais lenta
+        speechSynthesis.speak(utterance);
+      } else {
+        showMessage("Seu navegador não suporta leitura de texto. Suas peças: " + handDescription, 5000);
+      }
+    }
+
+    // ==== Event Listeners ====
+    btnStart.addEventListener('click', startGame);
+    btnManualOpen.addEventListener('click', () => manualModal.style.display = 'flex');
+    btnManualClose.addEventListener('click', () => manualModal.style.display = 'none');
+    btnBuy.addEventListener('click', buyTile);
+    btnCheck.addEventListener('click', checkCombination);
+    btnEndTurn.addEventListener('click', endTurn);
+    document.getElementById('btnReadHand').addEventListener('click', readPlayerHand);
+    btnPlayAgain.addEventListener('click', () => {
+      endGameModal.style.display = 'none';
+      startScreen.classList.add('visible');
+      gameScreen.classList.remove('visible');
+      btnStart.addEventListener('click', function() {
+      playClickSound();
+      startGame();
+    });
+    
+    btnManualOpen.addEventListener('click', function() {
+      playClickSound();
+      manualModal.style.display = 'flex';
+    });
+    });
+
+ document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('click', playClickSound);
+    });
+    // Fechar modal ao clicar fora
+    manualModal.addEventListener('click', (e) => {
+      if (e.target === manualModal) {
+        manualModal.style.display = 'none';
+      }
+    });
+
+    endGameModal.addEventListener('click', (e) => {
+      if (e.target === endGameModal) {
+        endGameModal.style.display = 'none';
+        startScreen.classList.add('visible');
+        gameScreen.classList.remove('visible');
+      }
+    });
+
+    btnPeriodicTableOpen.addEventListener('click', () => {
+      renderPeriodicTable();
+      periodicTableModal.style.display = 'flex';
+      elementDetails.style.display = 'none';
+    });
+
+    btnClosePeriodicTable.addEventListener('click', () => {
+      periodicTableModal.style.display = 'none';
+    });
+
+    periodicTableModal.addEventListener('click', (e) => {
+      if (e.target === periodicTableModal) {
+        periodicTableModal.style.display = 'none';
+      }
+    });
+
+    // Inicialização
+    renderPeriodicTable();
+  </script>
+</body>
+</html>
